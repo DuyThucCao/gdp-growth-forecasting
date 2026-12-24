@@ -1,107 +1,75 @@
-# Forecasting U.S. GDP Growth with PCA and Shrinkage Methods
+# Forecasting U.S. GDP Growth
 
-This project builds a pseudo out-of-sample forecasting system for U.S. real GDP growth using public macroeconomic data from FRED. It compares simple time-series benchmarks against higher-dimensional forecasting models that use Principal Component Analysis, Ridge Regression, and Lasso Regression.
+Do 24 macroeconomic series and shrinkage methods forecast U.S. GDP growth better than simple rules?
+Six models are compared one and four quarters ahead, in a pseudo out-of-sample exercise that runs
+from 2015Q1 to 2026Q1 (45 forecasts per horizon).
 
-The repository is structured as a portfolio-ready version of my Economics 424 final project, with the notebook, reproducible Python script, cleaned data, saved model outputs, and final report in one place.
+## Answer
 
-## Project Highlights
+**Not better than the historical average.** The larger models look strong against a random walk, but
+that benchmark is weak because GDP growth reverts to its mean. The naive mean is as good or better at
+both horizons.
 
-- Forecasted quarterly U.S. real GDP growth using `GDPC1` from FRED and a panel of 20+ macroeconomic predictors.
-- Compared six forecasting models: Naive Mean, Random Walk, Random Walk with Drift, PCA Diffusion Index, Ridge Regression, and Lasso Regression.
-- Evaluated one-quarter-ahead and four-quarter-ahead forecasts using MSFE, MAE, and relative MSFE against the Random Walk benchmark.
-- Used expanding-window pseudo out-of-sample evaluation to mimic real-time forecasting and reduce look-ahead bias.
-- Applied stationarity transformations, standardization, PCA factor extraction, and regularized regression with Python, pandas, statsmodels, and scikit-learn.
-
-## Key Result
-
-Big-data models improved substantially over the Random Walk benchmark at both forecast horizons, while the Naive Mean remained the strongest short-horizon benchmark.
-
-| Horizon | Model | MSFE | MAE | Relative MSFE vs RW |
+| Model | MSFE, 1 quarter | Relative to random walk | MSFE, 4 quarters | Relative to random walk |
 |---|---:|---:|---:|---:|
-| h=1 | Naive Mean | 3.05 | 0.69 | 0.39 |
-| h=1 | Random Walk | 7.77 | 1.06 | 1.00 |
-| h=1 | RW with Drift | 7.82 | 1.06 | 1.01 |
-| h=1 | Diffusion Index | 5.62 | 0.85 | 0.72 |
-| h=1 | Ridge | 7.88 | 0.95 | 1.01 |
-| h=1 | Lasso | 9.73 | 0.94 | 1.25 |
-| h=4 | Naive Mean | 3.03 | 0.68 | 0.47 |
-| h=4 | Random Walk | 6.43 | 1.23 | 1.00 |
-| h=4 | RW with Drift | 6.62 | 1.25 | 1.03 |
-| h=4 | Diffusion Index | 3.15 | 0.78 | 0.49 |
-| h=4 | Ridge | 3.03 | 0.69 | 0.47 |
-| h=4 | Lasso | 3.05 | 0.70 | 0.47 |
+| **Naive mean** | **3.05** | **0.39** | **3.03** | **0.47** |
+| Random walk | 7.77 | 1.00 | 6.43 | 1.00 |
+| Random walk with drift | 7.82 | 1.01 | 6.62 | 1.03 |
+| PCA diffusion index (3 factors) | 5.62 | 0.72 | 3.15 | 0.49 |
+| Ridge | 7.88 | 1.01 | 3.03 | 0.47 |
+| Lasso | 9.73 | 1.25 | 3.05 | 0.47 |
 
-## Visual Summary
+- **Four quarters ahead**, Ridge cuts the error by about 53% against the random walk, and so does the
+  naive mean.
+- **One quarter ahead**, only the diffusion index beats the random walk among the larger models.
+  Ridge ties with it and Lasso is worse.
+- **2020 dominates the errors.** Without 2020 targets the one-quarter MSFE falls from 3.05 to 0.17 for
+  the naive mean, and it still leads. See `results/results_table_excluding_2020.csv`.
 
-### Real GDP Growth
+![Relative MSFE](figures/03_relative_msfe.png)
+![Forecasts four quarters ahead](figures/04_forecasts_h4.png)
 
-![U.S. real GDP quarterly growth](figures/01_gdp_growth.png)
+## Method
 
-### PCA Scree Plot
+- **Target:** quarterly log growth of real GDP (`GDPC1`).
+- **Predictors:** 24 FRED series on output, jobs, prices, interest rates, money, housing, sentiment and
+  oil, averaged to quarters and transformed to be stationary.
+- **Design:** expanding window. At each quarter the scaler, the principal components and the penalty
+  parameters are re-estimated with data available up to the forecast origin.
+- **Forecasts:** direct *h*-step regressions, so errors do not accumulate.
+- **Factors:** the first three components explain 63% of the panel's variance.
 
-![PCA scree plot](figures/03_scree.png)
+![Scree plot](figures/02_scree.png)
 
-### Relative MSFE by Model
+## Limitations
 
-![Relative MSFE versus Random Walk](figures/06_relative_msfe.png)
+- The data are today's revised values, not the figures published at the time. A real-time exercise
+  would need ALFRED vintages.
+- No lags of GDP growth are included, and no formal test of equal forecast accuracy is reported.
+- 45 forecasts per horizon is a small sample, and COVID-19 weighs heavily on it.
 
-## Repository Structure
+## Run it
+
+```bash
+git clone https://github.com/DuyThucCao/gdp-growth-forecasting.git
+cd gdp-growth-forecasting
+pip install -r requirements.txt
+
+python src/run_forecasting_experiment.py             # reproduces the table from the saved panel
+python src/run_forecasting_experiment.py --refresh   # downloads the panel from FRED again
+```
+
+## Repository
 
 ```text
-.
-|-- data/
-|   |-- panel_cleaned.csv
-|-- figures/
-|   |-- 01_gdp_growth.png
-|   |-- 03_scree.png
-|   |-- 06_relative_msfe.png
-|-- notebooks/
-|   |-- FinalProject_GDP.ipynb
-|-- reports/
-|   |-- Final_Project_Econ_424.docx
-|-- results/
-|   |-- results_table.csv
-|   |-- forecasts_h1.csv
-|   |-- forecasts_h4.csv
-|   |-- errors_h1.csv
-|   |-- errors_h4.csv
-|   |-- summary.json
-|-- src/
-|   |-- run_forecasting_experiment.py
+src/run_forecasting_experiment.py    full experiment
+notebooks/FinalProject_GDP.ipynb     course notebook with the same logic
+data/panel_cleaned.csv               target and 24 transformed predictors
+results/                             scores, forecasts, errors
+figures/                             charts
+reports/                             written paper (Economics 424, Rutgers University)
 ```
 
-## How to Run
+## License
 
-Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-Run the forecasting pipeline:
-
-```bash
-python src/run_forecasting_experiment.py
-```
-
-Open the project notebook:
-
-```bash
-jupyter notebook notebooks/FinalProject_GDP.ipynb
-```
-
-The script downloads public macroeconomic data from FRED through `pandas-datareader`, rebuilds the forecasting experiment, and writes updated outputs to `data/`, `results/`, and `figures/`.
-
-## Methods
-
-- Data source: FRED macroeconomic time series
-- Target: quarterly real GDP growth from `GDPC1`
-- Predictors: output, employment, prices, interest rates, money, housing, sentiment, energy, and activity indicators
-- Forecast design: expanding-window pseudo out-of-sample forecasting from 2015 onward
-- Forecast horizons: `h=1` quarter and `h=4` quarters
-- Evaluation metrics: MSFE, MAE, relative MSFE versus Random Walk
-- Models: Naive Mean, Random Walk, Random Walk with Drift, PCA Diffusion Index, Ridge Regression, Lasso Regression
-
-## Skills Demonstrated
-
-Python, pandas, NumPy, statsmodels, scikit-learn, time-series forecasting, macroeconomic data analysis, FRED data pipelines, feature engineering, PCA, Ridge Regression, Lasso Regression, expanding-window validation, model evaluation, data visualization, econometrics.
+MIT

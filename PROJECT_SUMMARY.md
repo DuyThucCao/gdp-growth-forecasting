@@ -28,9 +28,4 @@ GDP forecasts are used by policymakers, investors, analysts, and businesses to u
 
 ## Main Finding
 
-The PCA Diffusion Index, Ridge Regression, and Lasso Regression models generally improved over the Random Walk benchmark, especially at the four-quarter horizon. However, the Naive Mean remained difficult to beat at the short horizon, showing why simple benchmarks are important in macroeconomic forecasting.
-
-## Resume Framing
-
-Built a Python-based macroeconomic forecasting pipeline using FRED data, PCA diffusion indices, Ridge Regression, Lasso Regression, and expanding-window validation to evaluate U.S. GDP growth forecasts across one- and four-quarter horizons.
-
+Four quarters ahead, the PCA diffusion index, Ridge and Lasso roughly halve the error of a random walk. One quarter ahead, only the diffusion index improves on it. At both horizons the naive mean is as good or better, so the extra predictors bring no clear gain over the historical average.

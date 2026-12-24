@@ -1,6 +1,4 @@
 # Report
 
-`Final_Project_Econ_424.docx` is the written report connected to the forecasting notebook and saved results.
-
-The GitHub README is the best first-stop summary for employers, while this report provides the full course-style explanation.
-
+`Final Project Econ 424.pdf` is the course paper behind this project. It covers the data, the six
+models, the results and the limitations.
