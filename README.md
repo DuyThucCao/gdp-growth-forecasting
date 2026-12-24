@@ -1,5 +1,7 @@
 # Forecasting U.S. GDP Growth
 
+**[Read the written research paper (PDF)](reports/Final%20Project%20Econ%20424.pdf)** · **[Portfolio](https://duythuccao.github.io/)**
+
 Do 24 macroeconomic series and shrinkage methods forecast U.S. GDP growth better than simple rules?
 Six models are compared one and four quarters ahead, in a pseudo out-of-sample exercise that runs
 from 2015Q1 to 2026Q1 (45 forecasts per horizon).

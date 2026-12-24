@@ -13,7 +13,7 @@ GDP forecasts are used by policymakers, investors, analysts, and businesses to u
 - Target variable: Real Gross Domestic Product, `GDPC1`, from FRED
 - Frequency: quarterly
 - Transformation: log-difference growth rate
-- Predictor panel: 20+ public macroeconomic indicators from FRED
+- Predictor panel: 24 public macroeconomic indicators from FRED
 - Categories: output, labor market, prices, interest rates, money, housing, energy, and sentiment
 - Evaluation period: pseudo out-of-sample forecasts from 2015 onward
 
